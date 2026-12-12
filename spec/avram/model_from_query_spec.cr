@@ -27,6 +27,17 @@ private class TransactionOwner < BaseModel
   end
 end
 
+private class UserNameInAnotherDatabase < BaseModel
+  view :users do
+    column id : Int64
+    column name : String
+  end
+
+  def self.read_database : Avram::Database.class
+    SampleBackupDatabase
+  end
+end
+
 describe "Avram::Model.from_query" do
   it "selects only the target model's columns from an existing table" do
     user = UserFactory.create(&.name("Alice").age(30))
@@ -130,5 +141,24 @@ describe "Avram::Model.from_query" do
     expect_raises(ArgumentError, "Source query and target model must use the same table") do
       UserName.from_query(source: TransactionQuery.new)
     end
+  end
+
+  it "rejects a source query from a different read database" do
+    expect_raises(ArgumentError, "Source query and target model must use the same read database class") do
+      UserNameInAnotherDatabase.from_query(source: UserQuery.new)
+    end
+  end
+
+  it "keeps cached results for different target models separate" do
+    UserFactory.create(&.name("Alice"))
+    names = UserName.from_query(source: UserQuery.new)
+    copied_names = UserNameCopy.from_query(source: UserQuery.new)
+    names.query.statement.should eq(copied_names.query.statement)
+    names.cache_key.should_not eq(copied_names.cache_key)
+    Fiber.current.query_cache = LuckyCache::MemoryStore.new
+
+    names.results.first.should be_a(UserName)
+    copied_names.results.first.should be_a(UserNameCopy)
+    names.results.first.should be_a(UserName)
   end
 end

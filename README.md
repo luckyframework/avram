@@ -95,10 +95,9 @@ names.results.each { |person| puts person.name }
 
 `from_query` copies the source query and replaces its selected columns with those
 declared by the target model. Filters, joins, ordering, and pagination are kept;
-the source is not modified. Both models must use the same table. The returned
-query uses the target model's read database. Source preloads are not copied; add
-any needed preloads to the returned query. Records are fetched only when the query
-is executed, such as with `results`.
+the source is not modified. Both models must use the same table and read database
+class. Source preloads are not copied; add any needed preloads to the returned
+query. Records are fetched only when the query is executed, such as with `results`.
 
 ## Contributing
 

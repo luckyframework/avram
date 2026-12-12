@@ -16,8 +16,7 @@ abstract class Avram::Model
 
     # Reuses a query, selecting only the columns declared by this model.
     #
-    # The source and target must use the same table. The returned query uses
-    # this model's read database.
+    # The source and target must use the same table and read database class.
     # Conditions, joins, ordering, and pagination are preserved without changing
     # the source query. Source preloads are not copied; add preloads to the
     # returned query instead. This does not run a database query.
@@ -36,6 +35,10 @@ abstract class Avram::Model
     def self.from_query(*, source : Avram::Queryable(T)) : BaseQuery forall T
       unless source.query.table == table_name
         raise ArgumentError.new("Source query and target model must use the same table")
+      end
+
+      unless source.read_database == read_database
+        raise ArgumentError.new("Source query and target model must use the same read database class")
       end
 
       BaseQuery.new_with_existing_query(
