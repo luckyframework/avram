@@ -3,8 +3,22 @@ abstract class Avram::Database
 
   @@db : DB::Database? = nil
   @@lock = Mutex.new
+  @@connections_lock = Mutex.new
+
+  # Map of active fiber IDs (or `lock_id` in transactional specs) to checked-out
+  # connections. Direct concurrent mutation of this Hash is not thread-safe.
   class_getter connections = {} of FiberId => DB::Connection
   class_property lock_id : UInt64?
+
+  # :nodoc:
+  def self.connections_snapshot : Array(DB::Connection)
+    @@connections_lock.synchronize { connections.values }
+  end
+
+  # :nodoc:
+  def self.clear_connections : Nil
+    @@connections_lock.synchronize { connections.clear }
+  end
 
   macro inherited
     Habitat.create do
@@ -186,7 +200,7 @@ abstract class Avram::Database
 
   # Close all available connections as well as the DB
   def self.close_connections!
-    connections.values.map(&.close)
+    connections_snapshot.each(&.close)
     @@db.try(&.close)
   end
 
@@ -219,19 +233,20 @@ abstract class Avram::Database
   private def with_connection(&)
     key = object_id
 
-    if connection = connections[key]?
+    if connection = @@connections_lock.synchronize { connections[key]? }
       return yield connection
     end
 
     db.retry do
-      connection = connections[key] = db.checkout
+      connection = db.checkout
+      @@connections_lock.synchronize { connections[key] = connection }
 
       begin
         yield connection
       ensure
         if !connection._avram_in_transaction?
+          @@connections_lock.synchronize { connections.delete(key) }
           connection.release
-          connections.delete(key)
         end
       end
     end
