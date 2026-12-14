@@ -117,6 +117,38 @@ abstract class Avram::Model
     setup(Avram::Model.setup_view_schema_enforcer_validations)
     setup(Avram::BaseQueryTemplate.setup, materialized_view: {{ materialized }})
     setup(Avram::SchemaEnforcer.setup)
+
+    # Reuses a query, selecting only the columns declared by this view model.
+    #
+    # The source and target must use the same table and read database class.
+    # Conditions, joins, ordering, and pagination are preserved without changing
+    # the source query. Source preloads are not copied; add preloads to the
+    # returned query instead. This does not run a database query.
+    #
+    # ```
+    # class UserName < BaseModel
+    #   view :users do
+    #     column id : Int64
+    #     column name : String
+    #   end
+    # end
+    #
+    # users = UserQuery.new.age.gte(18).name.asc_order.limit(20)
+    # names = UserName.from_query(source: users).results
+    # ```
+    def self.from_query(*, source : Avram::Queryable(T)) : BaseQuery forall T
+      unless source.query.table == table_name
+        raise ArgumentError.new("Source query and target model must use the same table")
+      end
+
+      unless source.read_database == read_database
+        raise ArgumentError.new("Source query and target model must use the same read database class")
+      end
+
+      BaseQuery.new_with_existing_query(
+        source.query.clone.select(column_names)
+      )
+    end
   end
 
   macro primary_key(type_declaration)

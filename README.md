@@ -71,6 +71,35 @@ person.programmer? #=> true
 
 For more details, read the [guides](https://luckyframework.org/guides/database/intro-to-avram-and-orms).
 
+### Selecting Only Needed Columns
+
+A `view` model can also map a subset of an existing table's columns. This only
+defines a Crystal model; it does not create a SQL view or require a migration.
+
+```crystal
+class PersonName < Avram::Model
+  def self.database : Avram::Database.class
+    AppDatabase
+  end
+
+  view :people do
+    column id : Int64
+    column name : String
+  end
+end
+
+people = Person::BaseQuery.new.programmer(true).age.desc_order.limit(20)
+names = PersonName.from_query(source: people)
+names.results.each { |person| puts person.name }
+```
+
+`from_query` is available only on models declared with `view`, not `table`.
+It copies the source query and replaces its selected columns with those
+declared by the target model. Filters, joins, ordering, and pagination are kept;
+the source is not modified. Both models must use the same table and read database
+class. Source preloads are not copied; add any needed preloads to the returned
+query. Records are fetched only when the query is executed, such as with `results`.
+
 ## Contributing
 
 1. Fork it ( https://github.com/luckyframework/avram/fork )

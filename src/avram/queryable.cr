@@ -281,7 +281,7 @@ module Avram::Queryable(T)
   end
 
   def cache_key : String
-    "#{query.statement}:#{query.args}"
+    "#{schema_class.name}:#{query.statement}:#{query.args}"
   end
 
   def cache_key(operation : Symbol) : String
