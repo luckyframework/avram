@@ -93,7 +93,8 @@ names = PersonName.from_query(source: people)
 names.results.each { |person| puts person.name }
 ```
 
-`from_query` copies the source query and replaces its selected columns with those
+`from_query` is available only on models declared with `view`, not `table`.
+It copies the source query and replaces its selected columns with those
 declared by the target model. Filters, joins, ordering, and pagination are kept;
 the source is not modified. Both models must use the same table and read database
 class. Source preloads are not copied; add any needed preloads to the returned

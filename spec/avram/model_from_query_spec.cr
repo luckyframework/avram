@@ -39,6 +39,16 @@ private class UserNameInAnotherDatabase < BaseModel
 end
 
 describe "Avram::Model.from_query" do
+  it "is available only on view models" do
+    UserName.responds_to?(:from_query).should be_true
+    UserNickname.responds_to?(:from_query).should be_true
+    Name.responds_to?(:from_query).should be_true
+    Avram::Model.responds_to?(:from_query).should be_false
+    BaseModel.responds_to?(:from_query).should be_false
+    User.responds_to?(:from_query).should be_false
+    Transaction.responds_to?(:from_query).should be_false
+  end
+
   it "selects only the target model's columns from an existing table" do
     user = UserFactory.create(&.name("Alice").age(30))
     users = UserQuery.new.age.gte(18)
