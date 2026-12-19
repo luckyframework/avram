@@ -21,9 +21,7 @@ jobs:
       - name: Format
         run: crystal tool format --check
       - name: Run Ameba Linter
-        uses: docker://ghcr.io/crystal-ameba/ameba:1.7.0
-        with:
-          args: --format github-actions
+        uses: crystal-ameba/github-action@v1
 
   specs:
     strategy:
@@ -39,7 +37,7 @@ jobs:
           - 16
           - 18
         crystal_version:
-          - 1.16.3
+          - 1.18.2
           - latest
         experimental:
           - false

@@ -1,7 +1,7 @@
 name: avram
 version: 1.5.0
 
-crystal: ">= 1.16.3"
+crystal: ">= 1.18.2"
 
 license: MIT
 
@@ -17,7 +17,7 @@ dependencies:
     version: ~> 0.3.0
   pg:
     github: will/crystal-pg
-    version: ~> 0.31.0
+    version: ~> 0.32.0
   habitat:
     github: luckyframework/habitat
     version: ~> 0.4.9
@@ -32,13 +32,13 @@ dependencies:
     version: ~> 0.9.3
   pulsar:
     github: luckyframework/pulsar
-    version: ~> 0.2.3
+    version: ~> 0.3.1
   lucky_cache:
     github: luckyframework/lucky_cache
-    version: ~> 0.2.0
+    version: ~> 0.3.1
   cadmium_transliterator:
     github: cadmiumcr/transliterator
-    branch: master
+    commit: 0dcedb9
   lucky_template:
     github: luckyframework/lucky_template
     version: ~> 0.2.0

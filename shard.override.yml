@@ -1,7 +1,4 @@
-dependencies:
-  lucky_cache:
-    github: luckyframework/lucky_cache
-    version: ~> 0.2.0
+# dependencies:
 #   wordsmith:
 #     github: luckyframework/wordsmith
 #     version: ~> 0.5.0
