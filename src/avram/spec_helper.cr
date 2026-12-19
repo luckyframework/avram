@@ -19,7 +19,7 @@ module Avram::SpecHelper
 
     databases.each do |database|
       database.lock_id = Fiber.current.object_id
-      database.connections.values.each do |conn|
+      database.connections_snapshot.each do |conn|
         tracked_transactions << conn.begin_transaction.tap(&._avram_joinable=(false))
       end
 
@@ -38,7 +38,7 @@ module Avram::SpecHelper
     end
     tracked_transactions.clear
     databases.each do |database|
-      database.connections.clear
+      database.clear_connections
       database.setup_connection { }
     end
   end
