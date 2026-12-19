@@ -32,7 +32,7 @@ dependencies:
     version: ~> 0.9.3
   pulsar:
     github: luckyframework/pulsar
-    version: ~> 0.3.0
+    version: ~> 0.3.1
   lucky_cache:
     github: luckyframework/lucky_cache
     version: ~> 0.3.1
