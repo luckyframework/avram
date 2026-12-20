@@ -24,6 +24,8 @@ class Avram::BaseQueryTemplate
           {% for column in columns %}
             {{ column[:name] }} : {{ column[:type] }} | Avram::Nothing{% if column[:nilable] %} | Nil{% end %} = IGNORE,
           {% end %}
+          *,
+          skip_updated_at : Bool = false
         ) : Int64
 
         _changes = {} of Symbol => String?
@@ -40,7 +42,7 @@ class Avram::BaseQueryTemplate
         {% end %}
 
         {% if columns.map(&.[:name].stringify).includes?("updated_at") %}
-          _changes[:updated_at] = Time.adapter.to_db(Time.utc) if updated_at.is_a?(Avram::Nothing)
+          _changes[:updated_at] = Time.adapter.to_db(Time.utc) if updated_at.is_a?(Avram::Nothing) && !skip_updated_at
         {% end %}
 
         write_database.exec(
