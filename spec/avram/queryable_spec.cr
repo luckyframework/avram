@@ -1478,6 +1478,16 @@ describe Avram::Queryable do
       results.all?(&.available_for_hire).should be_true
     end
 
+    it "allows updated_at to be skipped" do
+      user = UserFactory.create &.available_for_hire(false).updated_at(1.day.ago)
+
+      User::BaseQuery.new.update(available_for_hire: true, skip_updated_at: true)
+
+      user = user.reload
+      user.available_for_hire.should be_true
+      (user.updated_at < 1.hour.ago).should be_true
+    end
+
     it "updates some records when wheres are added" do
       helen = UserFactory.create &.available_for_hire(false).name("Helen")
       kate = UserFactory.create &.available_for_hire(false).name("Kate")
