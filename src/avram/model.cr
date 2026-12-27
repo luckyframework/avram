@@ -258,7 +258,7 @@ abstract class Avram::Model
   end
 
   macro setup_view_schema_enforcer_validations(type, *args, **named_args)
-    schema_enforcer_validations << EnsureExistingTable.new(model_class: {{ type.id }})
+    schema_enforcer_validations << EnsureExistingTable.new(model_class: {{ type.id }}, view: true)
     schema_enforcer_validations << EnsureMatchingColumns.new(model_class: {{ type.id }}, check_required: false)
   end
 
